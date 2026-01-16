@@ -1,0 +1,41 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+gradlePlugin {
+    plugins {
+        jsbridgePlugin {
+            id = 'com.jsbridge.plugin'
+            implementationClass = 'com.jsbridge.plugin.JsBridgePlugin'
+        }
+    }
+}
+
+dependencies {
+    implementation gradleApi()
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            groupId = 'com.jsbridge'
+            artifactId = 'jsbridge-gradle-plugin'
+            version = '1.0.0'
+            
+            from components.java
+        }
+    }
+    
+    repositories {
+        maven {
+            name = 'local'
+            url = uri("${rootProject.buildDir}/local-repo")
+        }
+    }
+}

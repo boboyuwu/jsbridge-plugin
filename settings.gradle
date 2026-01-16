@@ -1,0 +1,23 @@
+pluginManagement {
+    includeBuild('jsbridge-gradle-plugin')
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "jsbridge-plugin"
+
+include ':jsbridge-annotation'
+include ':jsbridge-compiler'
+include ':jsbridge-runtime'
+include ':app'

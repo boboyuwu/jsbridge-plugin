@@ -1,0 +1,62 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    id 'com.android.application' version '8.1.2' apply false
+    id 'com.android.library' version '8.1.2' apply false
+}
+
+// 配置所有子项目的发布
+subprojects {
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin('java-library') && !project.plugins.hasPlugin('java-gradle-plugin')) {
+            project.apply plugin: 'maven-publish'
+            
+            project.publishing {
+                publications {
+                    maven(MavenPublication) {
+                        groupId = 'com.jsbridge'
+                        artifactId = project.name
+                        version = '1.0.0'
+                        
+                        from project.components.java
+                    }
+                }
+                
+                repositories {
+                    maven {
+                        name = 'local'
+                        url = uri("${rootProject.buildDir}/local-repo")
+                    }
+                }
+            }
+        }
+        
+        if (project.plugins.hasPlugin('com.android.library')) {
+            project.apply plugin: 'maven-publish'
+            
+            project.publishing {
+                publications {
+                    release(MavenPublication) {
+                        groupId = 'com.jsbridge'
+                        artifactId = project.name
+                        version = '1.0.0'
+                        
+                        afterEvaluate {
+                            from project.components.findByName('release')
+                        }
+                    }
+                }
+                
+                repositories {
+                    maven {
+                        name = 'local'
+                        url = uri("${rootProject.buildDir}/local-repo")
+                    }
+                }
+            }
+        }
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

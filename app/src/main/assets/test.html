@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JsBridge 测试页面</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        #result {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .device-info-result {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+        
+        .device-info-result .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #a5d6a7;
+        }
+        
+        .device-info-result .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .device-info-result .info-label {
+            font-weight: 600;
+            color: #1b5e20;
+        }
+        
+        .device-info-result .info-value {
+            color: #388e3c;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .status-ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌉 JsBridge 测试</h1>
+        
+        <div class="card">
+            <h2>📱 状态</h2>
+            <span id="status" class="status status-waiting">等待JsBridge初始化...</span>
+        </div>
+        
+        <div class="card">
+            <h2>🔔 显示Toast</h2>
+            <div class="input-group">
+                <label>消息内容</label>
+                <input type="text" id="toastMessage" value="Hello from WebView!" placeholder="输入要显示的消息">
+            </div>
+            <button class="btn btn-primary" onclick="showToast()">显示Toast</button>
+        </div>
+        
+        <div class="card">
+            <h2>📋 获取设备信息</h2>
+            <div id="deviceInfoResult" class="device-info-result" style="display: none;"></div>
+            <button class="btn btn-success" onclick="getDeviceInfo()">获取设备信息</button>
+        </div>
+        
+        <div class="card">
+            <h2>🔗 打开URL</h2>
+            <div class="input-group">
+                <label>URL地址</label>
+                <input type="text" id="urlInput" value="https://www.baidu.com" placeholder="输入URL">
+            </div>
+            <button class="btn btn-warning" onclick="openUrl()">在浏览器中打开</button>
+        </div>
+        
+        <div class="card">
+            <h2>📝 执行结果</h2>
+            <div id="result">等待操作...</div>
+        </div>
+    </div>
+    
+    <script>
+        // 等待JsBridge初始化完成
+        document.addEventListener('JsBridgeReady', function() {
+            document.getElementById('status').className = 'status status-ready';
+            document.getElementById('status').textContent = 'JsBridge 已就绪 ✓';
+            log('JsBridge 初始化完成');
+        });
+        
+        // 如果JsBridge已经初始化
+        if (window.JsBridgeReady) {
+            document.getElementById('status').className = 'status status-ready';
+            document.getElementById('status').textContent = 'JsBridge 已就绪 ✓';
+        }
+        
+        function log(message) {
+            var result = document.getElementById('result');
+            var time = new Date().toLocaleTimeString();
+            result.textContent = '[' + time + '] ' + message + '\n' + result.textContent;
+        }
+        
+        function showToast() {
+            var message = document.getElementById('toastMessage').value;
+            log('调用 showToast: ' + message);
+            
+            callNative('showToast', 
+                { message: message, duration: 0 },
+                function(data) {
+                    log('showToast 成功: ' + data);
+                },
+                function(code, msg) {
+                    log('showToast 失败: [' + code + '] ' + msg);
+                }
+            );
+        }
+        
+        function getDeviceInfo() {
+            log('调用 getDeviceInfo');
+            
+            callNative('getDeviceInfo', 
+                {},
+                function(data) {
+                    var info = JSON.parse(data);
+                    var formatted = JSON.stringify(info, null, 2);
+                    log('设备信息:\n' + formatted);
+                    
+                    // 在按钮上方显示设备信息
+                    var resultDiv = document.getElementById('deviceInfoResult');
+                    var html = '';
+                    html += '<div class="info-item"><span class="info-label">品牌</span><span class="info-value">' + info.brand + '</span></div>';
+                    html += '<div class="info-item"><span class="info-label">型号</span><span class="info-value">' + info.model + '</span></div>';
+                    html += '<div class="info-item"><span class="info-label">制造商</span><span class="info-value">' + info.manufacturer + '</span></div>';
+                    html += '<div class="info-item"><span class="info-label">设备</span><span class="info-value">' + info.device + '</span></div>';
+                    html += '<div class="info-item"><span class="info-label">Android版本</span><span class="info-value">' + info.release + '</span></div>';
+                    html += '<div class="info-item"><span class="info-label">SDK版本</span><span class="info-value">' + info.sdkVersion + '</span></div>';
+                    resultDiv.innerHTML = html;
+                    resultDiv.style.display = 'block';
+                },
+                function(code, msg) {
+                    log('getDeviceInfo 失败: [' + code + '] ' + msg);
+                    var resultDiv = document.getElementById('deviceInfoResult');
+                    resultDiv.innerHTML = '<div style="color: #c62828;">获取失败: ' + msg + '</div>';
+                    resultDiv.style.display = 'block';
+                }
+            );
+        }
+        
+        function openUrl() {
+            var url = document.getElementById('urlInput').value;
+            log('调用 openUrl: ' + url);
+            
+            callNative('openUrl', 
+                { url: url },
+                function(data) {
+                    log('openUrl 成功: ' + data);
+                },
+                function(code, msg) {
+                    log('openUrl 失败: [' + code + '] ' + msg);
+                }
+            );
+        }
+    </script>
+</body>
+</html>

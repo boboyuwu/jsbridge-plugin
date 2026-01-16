@@ -1,0 +1,19 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+dependencies {
+    implementation project(':jsbridge-annotation')
+    
+    // JavaPoet - 用于生成Java代码
+    implementation 'com.squareup:javapoet:1.13.0'
+    
+    // AutoService - 用于自动注册注解处理器
+    implementation 'com.google.auto.service:auto-service:1.1.1'
+    annotationProcessor 'com.google.auto.service:auto-service:1.1.1'
+}
